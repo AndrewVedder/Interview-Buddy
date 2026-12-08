@@ -2,50 +2,46 @@
 
 ## Prerequisites
 
-- Node.js 18 or newer
-- npm 9 or newer
-- A Firebase project with Cloud Firestore enabled for database-backed interview questions
+- Node.js 24 and npm 11
+- Access to the Group 5 Firebase project `cpsc-491-90dd5` for Auth and Firestore
 
 ## 1. Install the React client
 
-From the project root:
+Clone the Group 5 repository and install the frontend dependencies:
 
 ```bash
-npm install
+git clone https://github.com/KamiloR7/Interview-Buddy.git
+cd Interview-Buddy
+npm ci
 ```
 
-Copy the client environment template:
+Copy the client environment template if `.env.local` is missing. Fill it with the Group 5 web app configuration and set `REACT_APP_FIREBASE_PROJECT_ID=cpsc-491-90dd5`.
 
 ```bash
-cp .env.example .env.local
+cp -n .env.example .env.local
 ```
 
 ## 2. Configure the backend
 
 ```bash
 cd server
-npm install
-cp .env.example .env
+npm ci
+cp -n .env.example .env
 ```
 
-Edit `server/.env` and set `FIREBASE_PROJECT_ID`.
+Set `FIREBASE_PROJECT_ID=cpsc-491-90dd5` in `server/.env`.
 
 Point `GOOGLE_APPLICATION_CREDENTIALS` to a Firebase service-account JSON file stored outside the repository.
 
-If you are testing AI answer evaluation, also set `ANTHROPIC_API_KEY` in `server/.env`.
+AI answer evaluation requires a credential in the private Firestore document `serverConfig/ai`. Quiz Style uses the existing question catalog.
 
 See `FIREBASE_SETUP.md` for full credential and repository-layer details.
 
-## 3. Test and seed Firebase
+## 3. Test the backend
 
-From `server/`:
+From `server/`, run `npm test -- --runInBand`.
 
-```bash
-npm test
-npm run seed
-```
-
-The seed script writes through `QuestionRepository`; it does not access Firestore directly.
+The Group 5 question catalog is already seeded. Seeding is a separate write operation for an approved empty project.
 
 ## 4. Start both processes
 

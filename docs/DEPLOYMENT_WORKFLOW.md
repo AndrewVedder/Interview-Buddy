@@ -2,7 +2,9 @@
 
 **Project:** Interview Buddy  
 **Hosting:** Firebase Hosting (React) + Cloud Run (Express) + Firebase Auth/Firestore  
-**Source-of-truth configuration:** `.github/workflows/ci.yml`, `.github/workflows/cd.yml`, `.github/workflows/firebase-hosting-pull-request.yml`, `firebase.json`
+**Active workflow** — `.github/workflows/ci.yml`
+
+**Deployment status** — Group 5 has paused automatic production and preview deployments. The inherited workflows live in [`.github/deployment-templates/`](../.github/deployment-templates), outside GitHub Actions’ workflow discovery directory. The following describes the retained design for future use.
 
 ## Planned and implemented release flow
 
@@ -24,7 +26,7 @@ Feature branch -> Pull request -> Peer review -> CI tests/build
 
 - PRs are validated by `.github/workflows/ci.yml`; a code-review/approval requirement must be enabled under GitHub branch protection or repository rulesets (not enforced by the workflow itself).
 - The CD job checks `workflow_run.conclusion == success`, `workflow_run.event == push`, and branch `main`. Failed CI runs cannot deploy through this CD workflow.
-- Production deployment is **automatic** after passing main CI in the current configuration. There is no manual production approval gate. If the team wants one, configure a protected GitHub **production environment** and add `environment: production` to the CD job before claiming approval is required.
+- The retained production template triggers after passing main CI. Before restoring it, establish a protected GitHub production environment and attach it to the deploy job so a successful CI run alone cannot release Group 5 infrastructure.
 - Credentials are made available to CD through GitHub Actions secrets/variables and Workload Identity Federation. Do not expose them in build artifacts or documents.
 
 ## Build traceability
@@ -39,7 +41,7 @@ Feature branch -> Pull request -> Peer review -> CI tests/build
 
 ## Pull-request preview decision
 
-- Same-repository PRs get a temporary **Firebase Hosting frontend preview** from `.github/workflows/firebase-hosting-pull-request.yml`.
+- When enabled, the retained preview template creates a temporary Firebase Hosting preview for same-repository PRs. Opening a PR while the template is inactive runs CI only.
 - The workflow validates the six `REACT_APP_FIREBASE_*` variables before building.
 - The project has **no dedicated independent staging backend or Firestore staging project** in this repository. Hosting previews may point to the current shared Cloud Run service/Firebase project; use test accounts and avoid modifying valuable production records.
 - External fork PRs intentionally do not run the privileged preview job because Firebase deployment credentials must not be provided to untrusted forks.
@@ -54,13 +56,13 @@ Feature branch -> Pull request -> Peer review -> CI tests/build
 | `REACT_APP_FIREBASE_STORAGE_BUCKET` | Variable | Public Firebase Web SDK config |
 | `REACT_APP_FIREBASE_MESSAGING_SENDER_ID` | Variable | Public Firebase Web SDK config |
 | `REACT_APP_FIREBASE_APP_ID` | Variable | Public Firebase Web SDK config |
-| `GCP_PROJECT_ID` | Variable | Google Cloud project / Firebase Admin project |
+| `GCP_PROJECT_ID` | Variable | Group 5 project `cpsc-491-90dd5` |
 | `GCP_REGION` | Variable | Cloud Run deployment region (`us-west1`) |
 | `GCP_WIF_PROVIDER` | Variable | Google Workload Identity Federation provider resource |
 | `GCP_DEPLOY_SERVICE_ACCOUNT` | Variable | IAM deployment identity email |
 | `CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT` | Variable | Cloud Run runtime identity email |
 | `FRONTEND_ORIGIN` | Variable | Live HTTPS origin without trailing slash |
-| `FIREBASE_SERVICE_ACCOUNT_INTERVIEW_BUDDY_C9912` | **Secret** | Firebase Hosting deployment service-account JSON |
+| `FIREBASE_HOSTING_DEPLOY_SERVICE_ACCOUNT` | **Secret** | Firebase Hosting deployment service-account JSON |
 | `GITHUB_TOKEN` | Built-in secret | GitHub API / CI artifact download / preview PR interaction |
 
 `REACT_APP_API_BASE_URL` is set to `/api` inside the workflows; it is **not** a GitHub variable. API-provider credentials must never use a `REACT_APP_*` prefix. The current backend retrieves the AI key from its configured Firestore server settings; confirm the runtime service account can access the required document.
@@ -75,7 +77,11 @@ Feature branch -> Pull request -> Peer review -> CI tests/build
 6. Ensure Firebase Hosting `/api/**` rewrite region (`us-west1`) matches `GCP_REGION`.
 7. Configure Google Cloud billing alerts and review runtime limits.
 
-## How to deploy/redeploy
+## Future deployment after approval
+
+Keep both templates outside `.github/workflows/` until Group 5 approves its Hosting site, Cloud Run service and region, identities, repository variables and secrets, and production approval gate. Use Group 5 credentials for `cpsc-491-90dd5` only. The deployed-rules verifier requires its requested project to match `.firebaserc`.
+
+The sequence below applies only after the corresponding deployment workflow is reviewed and enabled.
 
 1. Submit and peer-review a PR against `main`.
 2. Verify CI is green and merge to `main`.

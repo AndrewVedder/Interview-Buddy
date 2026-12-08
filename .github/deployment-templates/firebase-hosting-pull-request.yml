@@ -1,3 +1,4 @@
+# Inactive Group 5 deployment template. See docs/DEPLOYMENT_WORKFLOW.md.
 
 name: Deploy to Firebase Hosting on PR
 
@@ -51,6 +52,7 @@ jobs:
               exit 1
             fi
           done
+          test "$REACT_APP_FIREBASE_PROJECT_ID" = cpsc-491-90dd5
 
       - name: Install dependencies and build
         run: |
@@ -62,5 +64,5 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTERVIEW_BUDDY_C9912 }}
-          projectId: interview-buddy-c9912
+          firebaseServiceAccount: ${{ secrets.FIREBASE_HOSTING_DEPLOY_SERVICE_ACCOUNT }}
+          projectId: cpsc-491-90dd5
