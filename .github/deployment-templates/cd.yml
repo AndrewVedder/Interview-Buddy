@@ -1,3 +1,4 @@
+# Inactive Group 5 deployment template. See docs/DEPLOYMENT_WORKFLOW.md.
 name: Deploy Production
 
 on:
@@ -66,6 +67,11 @@ jobs:
           EXPECTED_VERSION: ${{ steps.build.outputs.version }}
         run: |
           node -e 'const m=require("./build/deployment-info.json"); if(m.sourceCommitSha!==process.env.EXPECTED_SHA||m.buildVersion!==process.env.EXPECTED_VERSION){console.error("CI artifact version mismatch");process.exit(1)} console.log("Verified frontend artifact:",m.buildVersion)'
+
+      - name: Verify Group 5 deployment project
+        env:
+          FIREBASE_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+        run: test "$FIREBASE_PROJECT" = cpsc-491-90dd5
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
@@ -148,8 +154,8 @@ jobs:
       - name: Deploy tested frontend to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_INTERVIEW_BUDDY_C9912 }}
-          projectId: interview-buddy-c9912
+          firebaseServiceAccount: ${{ secrets.FIREBASE_HOSTING_DEPLOY_SERVICE_ACCOUNT }}
+          projectId: cpsc-491-90dd5
           channelId: live
 
       - name: Validate live frontend and API

@@ -79,14 +79,14 @@ See [`FIREBASE_SETUP.md`](FIREBASE_SETUP.md) for configuration instructions.
 ### Prerequisites
 
 - **Node.js 24** and npm (the GitHub Actions pipeline uses npm 11).
-- A **Firebase project** with Firebase Authentication and Cloud Firestore configured.
+- The Group 5 Firebase project **`cpsc-491-90dd5`**, with Firebase Authentication and Cloud Firestore configured.
 - Access to a **Firebase service account** or other supported Google Application Default Credentials for the local backend.
 - An **Anthropic API key** if you want to run AI-graded Code Style or Theoretical Style evaluations.
 
 ### 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/superhoon10000/Interview-Buddy.git
+git clone https://github.com/KamiloR7/Interview-Buddy.git
 cd Interview-Buddy
 npm ci
 cd server
@@ -111,8 +111,8 @@ Fill in the Firebase Web SDK values from your Firebase project settings:
 ```dotenv
 REACT_APP_API_BASE_URL=http://localhost:5001/api
 REACT_APP_FIREBASE_API_KEY=your_firebase_api_key
-REACT_APP_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-REACT_APP_FIREBASE_PROJECT_ID=your_project_id
+REACT_APP_FIREBASE_AUTH_DOMAIN=cpsc-491-90dd5.firebaseapp.com
+REACT_APP_FIREBASE_PROJECT_ID=cpsc-491-90dd5
 REACT_APP_FIREBASE_STORAGE_BUCKET=your_storage_bucket
 REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
 REACT_APP_FIREBASE_APP_ID=your_firebase_app_id
@@ -132,17 +132,18 @@ At minimum, configure the local API and Firebase project:
 
 ```dotenv
 PORT=5001
-FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_PROJECT_ID=cpsc-491-90dd5
 CLIENT_ORIGIN=http://localhost:3000
 ```
 
-For AI-graded interview modes, also configure:
+For AI-graded interview modes, optionally override the provider or model:
 
 ```dotenv
 AI_PROVIDER=anthropic
-ANTHROPIC_API_KEY=your_anthropic_api_key
 ANTHROPIC_MODEL=claude-sonnet-4-6
 ```
+
+The Anthropic provider reads its credential from the private Firestore document `serverConfig/ai`. Quiz Style does not require that document.
 
 The backend uses Firebase Admin credentials. Point `GOOGLE_APPLICATION_CREDENTIALS` to a service-account JSON file **stored outside the repository**:
 
@@ -172,7 +173,7 @@ npm run seed
 cd ..
 ```
 
-**Important:** Seeding writes to the Firebase project configured by your credentials. Confirm the project before running it, especially when using a shared or production database.
+**Important:** Only seed an approved empty project. Verify that `FIREBASE_PROJECT_ID` and the Admin credentials both belong to the intended project. The existing Group 5 catalog can be used for local development.
 
 ### 5. Run the application
 
@@ -242,13 +243,9 @@ Key API areas include `/api/users`, `/api/questions`, `/api/sessions`, `/api/eva
 
 ## CI/CD and Deployment
 
-GitHub Actions workflows are located in [`.github/workflows/`](.github/workflows/):
+The [CI workflow](.github/workflows/ci.yml) runs on pull requests to and pushes on `main`. It checks frontend and backend lint and tests, question data and metadata, security, builds, and dependency audit reports.
 
-- **`ci.yml`:** Runs on pull requests to and pushes on `main`. Checks frontend and backend lint/tests, question data and metadata validation, security tests, production builds, and dependency audit reports. Dependency audit findings are reported but do not, by themselves, fail this workflow.
-- **`cd.yml`:** Deploys after a successful `main` CI run, using the tested frontend build artifact, then validates the deployed backend and frontend.
-- **`firebase-hosting-pull-request.yml`:** Provides Firebase Hosting pull-request preview deployments.
-
-Production uses **Firebase Hosting** for the React app and **Google Cloud Run** for the Express API. Firebase Hosting rewrites `/api/**` requests to the Cloud Run service, keeping frontend and API calls under the same hosting origin.
+Hosting previews and production deployments are paused. The inherited workflows are preserved as [inactive deployment templates](.github/deployment-templates) pending Group 5 approval. The inherited hosting design uses Firebase Hosting for React and Cloud Run for Express, with a Hosting rewrite for `/api/**`.
 
 CI builds use an identifier in the form `IB-build-<run>.<attempt>-<short-sha>` for release traceability.
 
@@ -258,7 +255,7 @@ Deployment setup and verification details are documented in:
 - [Deployment workflow](docs/DEPLOYMENT_WORKFLOW.md)
 - [Post-deployment validation](docs/POST_DEPLOYMENT_VALIDATION.md)
 
-The production pipeline publishes the frontend artifact produced by passing main-branch CI, deploys the Cloud Run API from the same commit, and verifies matching build metadata after deployment. Run `node scripts/smoke-test.mjs` with the environment variables described in the validation document when checking a live deployment.
+The production template describes how to publish the artifact from passing main-branch CI, deploy the Cloud Run API from the same commit, and verify matching build metadata after deployment. Run `node scripts/smoke-test.mjs` with the environment variables described in the validation document when checking a live deployment.
 
 ## Additional Documentation
 

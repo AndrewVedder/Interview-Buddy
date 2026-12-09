@@ -43,7 +43,7 @@ Reasons:
 
 ## Required project configuration
 
-- Firebase project alias: `interview-buddy-c9912` in `.firebaserc`.
+- Original Group 3 Firebase project: `interview-buddy-c9912`. This records the inherited hosting decision. The Group 5 fork uses `cpsc-491-90dd5` and keeps deployments paused.
 - Hosting public folder: `build` and Cloud Run rewrite to `interview-buddy-api`, `us-west1` in `firebase.json`.
 - Cloud Run region configuration `GCP_REGION` must equal `us-west1` (or the `firebase.json` rewrite must be updated to match).
 - Backend configuration includes `FIREBASE_PROJECT_ID`, `CLIENT_ORIGIN`, AI provider configuration and runtime identity with Firestore access.

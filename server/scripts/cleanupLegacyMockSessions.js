@@ -70,7 +70,7 @@ const IDS = [
  * Read a named command-line argument.
  *
  * Example:
- * --project=interview-buddy-c9912
+ * --project=PROJECT_ID
  */
 function option(name) {
   const values = process.argv

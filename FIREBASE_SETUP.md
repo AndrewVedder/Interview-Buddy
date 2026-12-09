@@ -1,6 +1,6 @@
 # Interview Buddy Firebase Repository Setup
 
-This version of the prototype keeps Firebase/Firestore behind a server-side repository (data-access) layer.
+The [Group 5 repository](https://github.com/KamiloR7/Interview-Buddy) uses Firebase project `cpsc-491-90dd5`. Firebase and Firestore access runs through the backend repository layer. Use an explicit `--project cpsc-491-90dd5` for approved Firebase CLI operations.
 
 ## Updated request flow
 
@@ -109,7 +109,7 @@ That document layout is intentionally contained inside `FirestoreEvaluationRepos
 
 Create a Firebase/Google service account that can access Firestore. Keep the JSON credential **outside this repository**.
 
-Copy the backend environment template:
+Copy the backend environment template only if `server/.env` is missing:
 
 ```bash
 cd server
@@ -119,7 +119,7 @@ cp .env.example .env
 Set your project ID in `server/.env`:
 
 ```env
-FIREBASE_PROJECT_ID=your-project-id
+FIREBASE_PROJECT_ID=cpsc-491-90dd5
 ```
 
 Then point `GOOGLE_APPLICATION_CREDENTIALS` to the service-account JSON in your shell.
@@ -144,23 +144,21 @@ A hosted environment can instead provide `FIREBASE_SERVICE_ACCOUNT_JSON` as a se
 
 ```env
 AI_PROVIDER=anthropic
-ANTHROPIC_API_KEY=your-api-key
 ANTHROPIC_MODEL=claude-sonnet-4-6
 ```
 
-Firebase-backed question retrieval and quiz checking do not require the Anthropic key. See `AI_GRADING_SETUP.md` for the weighted grading schema and response contract.
+The provider obtains its credential from the private Firestore document `serverConfig/ai`. Firebase-backed question retrieval and Quiz Style use the question catalog. See `AI_GRADING_SETUP.md` for the weighted grading schema and response contract.
 
-## 4. Install, test, seed, and run the backend
+## 4. Install, test, and run the backend
 
 ```bash
 cd server
-npm install
-npm test
-npm run seed
+npm ci
+npm test -- --runInBand
 npm start
 ```
 
-The seed script now uses `QuestionRepository.upsertMany()` rather than calling Firestore directly. This keeps Firestore write behavior in the data-access layer as well.
+The Group 5 catalog is already seeded. For a separately approved seed, the script uses `QuestionRepository.upsertMany()` rather than calling Firestore directly. This keeps Firestore write behavior in the data-access layer as well.
 
 The API defaults to `http://localhost:5001` and exposes:
 
@@ -171,7 +169,7 @@ The API defaults to `http://localhost:5001` and exposes:
 
 ## 5. Configure and run the React client
 
-From the repository root, copy the React environment template:
+From the repository root, copy the React environment template if `.env.local` is missing and fill in the Group 5 web app configuration:
 
 ```bash
 cp .env.example .env.local
@@ -181,12 +179,13 @@ It should contain:
 
 ```env
 REACT_APP_API_BASE_URL=http://localhost:5001/api
+REACT_APP_FIREBASE_PROJECT_ID=cpsc-491-90dd5
 ```
 
 Then run:
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 

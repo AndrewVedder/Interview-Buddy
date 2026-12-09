@@ -21,12 +21,12 @@ The CD workflow executes `node scripts/smoke-test.mjs` twice:
 
 **Limitations:** Successful HTML fallback does not prove client-side rendering, that login actually works, or that a protected route redirects. HTTP protected-API checks do not prove Firestore connectivity or account ownership; those require separate authenticated tests.
 
-Local manual invocation after deployment:
+Local manual invocation after an approved Group 5 deployment. Set these placeholders to the verified live Group 5 URL and tested CI build identity:
 
 ```bash
-BASE_URL=https://interview-buddy-c9912.web.app \
-EXPECTED_SHA=<full_40_character_commit_SHA> \
-EXPECTED_VERSION=IB-build-<run>.<attempt>-<short_SHA> \
+BASE_URL='https://your-approved-group5-host' \
+EXPECTED_SHA='full_commit_sha' \
+EXPECTED_VERSION='ci_build_id' \
 node scripts/smoke-test.mjs
 ```
 
